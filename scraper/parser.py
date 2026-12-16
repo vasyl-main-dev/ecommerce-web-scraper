@@ -1,3 +1,5 @@
+from urllib.parse import urljoin
+
 from bs4 import BeautifulSoup
 
 RATING_MAP = {
@@ -9,7 +11,7 @@ RATING_MAP = {
 }
 
 
-def parse_products(html: str) -> list[dict[str, str | int]]:
+def parse_products(html: str, page_url: str) -> list[dict[str, str | int]]:
     soup = BeautifulSoup(html, "html.parser")
     book_containers = soup.find_all("article", class_="product_pod")
     parsed_books = []
@@ -19,12 +21,14 @@ def parse_products(html: str) -> list[dict[str, str | int]]:
         price_element = book.select_one("p.price_color")
         availability_element = book.select_one("p.instock.availability")
         rating_element = book.select_one("p.star-rating")
+        image_element = book.select_one("img.thumbnail")
 
         if (
                 title_element is None
                 or price_element is None
                 or availability_element is None
                 or rating_element is None
+                or image_element is None
         ):
             continue
 
@@ -36,6 +40,8 @@ def parse_products(html: str) -> list[dict[str, str | int]]:
         title = title_element.get("title")
         price = price_element.get_text(strip=True)
         availability = availability_element.get_text(strip=True)
+        product_href = title_element.get("href")
+        image_src = image_element.get("src")
         rating = None
 
         for class_name in classes:
@@ -43,13 +49,23 @@ def parse_products(html: str) -> list[dict[str, str | int]]:
                 rating = RATING_MAP[class_name]
                 break
 
-        if not isinstance(title, str):
+        if (
+                not isinstance(title, str)
+                or not isinstance(product_href, str)
+                or not isinstance(image_src, str)
+        ):
             continue
 
         title = title.strip()
+        product_href = product_href.strip()
+        image_src = image_src.strip()
 
-        if not title or not price or not availability or rating is None:
+        if (not title or not price or not availability or not product_href
+                or not image_src or rating is None):
             continue
+
+        product_url = urljoin(page_url, product_href.strip())
+        image_url = urljoin(page_url, image_src.strip())
 
         parsed_books.append(
             {
@@ -57,6 +73,8 @@ def parse_products(html: str) -> list[dict[str, str | int]]:
                 "price": price,
                 "availability": availability,
                 "rating": rating,
+                "product_url": product_url,
+                "image_url": image_url,
             }
         )
     return parsed_books
