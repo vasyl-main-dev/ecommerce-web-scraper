@@ -9,4 +9,9 @@ if __name__ == "__main__":
 
     print(f"Found products: {len(books)}")
     for index, book in enumerate(books, start=1):
-        print(f"{index}. {book['title']} | {book['price']} | {book['availability']}")
+        print(
+            f"{index}. {book['title']} | "
+            f"{book['price']} | "
+            f"{book['availability']} | "
+            f"{book['rating']}/5"
+        )
