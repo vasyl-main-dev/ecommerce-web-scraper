@@ -2,6 +2,8 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup, Tag
 
+from scraper.models import Product
+
 RATING_MAP = {
     "One": 1,
     "Two": 2,
@@ -23,7 +25,7 @@ def parse_rating(rating_element: Tag) -> int | None:
     return None
 
 
-def parse_product(book: Tag, page_url: str) -> dict[str, str | int] | None:
+def parse_product(book: Tag, page_url: str) -> Product | None:
     title_element = book.select_one("h3 > a")
     price_element = book.select_one("p.price_color")
     availability_element = book.select_one("p.instock.availability")
@@ -70,17 +72,17 @@ def parse_product(book: Tag, page_url: str) -> dict[str, str | int] | None:
     product_url = urljoin(page_url, product_href)
     image_url = urljoin(page_url, image_src)
 
-    return {
-        "title": title,
-        "price": price,
-        "availability": availability,
-        "rating": rating,
-        "product_url": product_url,
-        "image_url": image_url,
-    }
+    return Product(
+        title=title,
+        price=price,
+        availability=availability,
+        rating=rating,
+        product_url=product_url,
+        image_url=image_url,
+    )
 
 
-def parse_products(html: str, page_url: str) -> list[dict[str, str | int]]:
+def parse_products(html: str, page_url: str) -> list[Product]:
     soup = BeautifulSoup(html, "html.parser")
     book_containers = soup.find_all("article", class_="product_pod")
 
