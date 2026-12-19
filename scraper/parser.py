@@ -81,6 +81,24 @@ def parse_product(book: Tag, page_url: str) -> Product | None:
         image_url=image_url,
     )
 
+def parse_next_page(html: str, page_url: str) -> str | None:
+    soup = BeautifulSoup(html, "html.parser")
+    next_page_element = soup.select_one("li.next > a")
+
+    if next_page_element is None:
+        return None
+    next_page_href = next_page_element.get("href")
+
+    if not isinstance(next_page_href, str):
+        return None
+
+    next_page_href = next_page_href.strip()
+
+    if not next_page_href:
+        return None
+
+    return urljoin(page_url, next_page_href)
+
 
 def parse_products(html: str, page_url: str) -> list[Product]:
     soup = BeautifulSoup(html, "html.parser")

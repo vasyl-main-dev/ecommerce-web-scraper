@@ -1,5 +1,5 @@
 from scraper.client import fetch_html
-from scraper.parser import parse_products
+from scraper.parser import parse_products, parse_next_page
 
 BASE_URL = "https://books.toscrape.com/"
 
