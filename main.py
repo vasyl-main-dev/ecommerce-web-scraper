@@ -1,11 +1,9 @@
-from scraper.client import fetch_html
-from scraper.parser import parse_products, parse_next_page
+from scraper.crawler import crawl_products
 
 BASE_URL = "https://books.toscrape.com/"
 
 if __name__ == "__main__":
-    html = fetch_html(BASE_URL)
-    books = parse_products(html, BASE_URL)
+    books = crawl_products(BASE_URL, max_pages=3)
 
     print(f"Found products: {len(books)}")
     for index, book in enumerate(books, start=1):
