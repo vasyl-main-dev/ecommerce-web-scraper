@@ -3,6 +3,7 @@ from urllib.parse import urljoin
 from bs4 import BeautifulSoup, Tag
 
 from scraper.models import Product
+from scraper.normalizer import normalize_availability, normalize_price, normalize_url
 
 RATING_MAP = {
     "One": 1,
@@ -42,8 +43,8 @@ def parse_product(book: Tag, page_url: str) -> Product | None:
         return None
 
     title = title_element.get("title")
-    price = price_element.get_text(strip=True)
-    availability = availability_element.get_text(strip=True)
+    raw_price = price_element.get_text(strip=True)
+    raw_availability = availability_element.get_text(strip=True)
     product_href = title_element.get("href")
     image_src = image_element.get("src")
     rating = parse_rating(rating_element)
@@ -56,30 +57,30 @@ def parse_product(book: Tag, page_url: str) -> Product | None:
         return None
 
     title = title.strip()
-    product_href = product_href.strip()
-    image_src = image_src.strip()
 
-    if (
-            not title
-            or not price
-            or not availability
-            or not product_href
-            or not image_src
-            or rating is None
-    ):
+    if not title or rating is None:
         return None
 
-    product_url = urljoin(page_url, product_href)
-    image_url = urljoin(page_url, image_src)
+    product_url = normalize_url(product_href, page_url)
+    image_url = normalize_url(image_src, page_url)
+    result_price = normalize_price(raw_price)
+    availability = normalize_availability(raw_availability)
+
+    if availability is None or result_price is None or image_url is None or product_url is None:
+        return None
+
+    price, currency = result_price
 
     return Product(
         title=title,
         price=price,
+        currency=currency,
         availability=availability,
         rating=rating,
         product_url=product_url,
         image_url=image_url,
     )
+
 
 def parse_next_page(html: str, page_url: str) -> str | None:
     soup = BeautifulSoup(html, "html.parser")
@@ -87,17 +88,16 @@ def parse_next_page(html: str, page_url: str) -> str | None:
 
     if next_page_element is None:
         return None
+
     next_page_href = next_page_element.get("href")
 
     if not isinstance(next_page_href, str):
         return None
 
-    next_page_href = next_page_href.strip()
-
-    if not next_page_href:
-        return None
-
-    return urljoin(page_url, next_page_href)
+    return normalize_url(
+        raw_url=next_page_href,
+        page_url=page_url,
+    )
 
 
 def parse_products(html: str, page_url: str) -> list[Product]:

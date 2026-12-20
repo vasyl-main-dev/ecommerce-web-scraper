@@ -9,8 +9,8 @@ if __name__ == "__main__":
     for index, book in enumerate(books, start=1):
         print(
             f"{index}. Title: {book.title}\n"
-            f"\tPrice: {book.price}\n"
-            f"\tAvailability: {book.availability}\n"
+            f"\tPrice: {book.price:.2f} {book.currency}\n"
+            f"\tAvailability: {'In stock' if book.availability else 'Out of stock'}\n"
             f"\tRating: {book.rating}/5\n"
             f"\tProduct URL: {book.product_url}\n"
             f"\tImage URL: {book.image_url}"

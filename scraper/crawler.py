@@ -27,14 +27,14 @@ def crawl_products(
     while scraped_pages_count < max_pages:
         parsed_url = urlparse(current_url)
 
+        if parsed_url.scheme not in {"http", "https"}:
+            break
+
         # Validate the current URL
         if current_url in visited_urls:
             break
 
         if parsed_url.hostname != allowed_hostname:
-            break
-
-        if parsed_url.scheme not in {"http", "https"}:
             break
 
         # Mark the URL as visited
