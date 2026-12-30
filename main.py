@@ -1,6 +1,6 @@
 from scraper.crawler import crawl_products
 from scraper.filters import filter_products, sort_products
-from scraper.exporters import export_to_scv
+from scraper.exporters import export_to_csv
 
 BASE_URL = "https://books.toscrape.com/"
 
@@ -21,4 +21,5 @@ if __name__ == "__main__":
             f"\tImage URL: {book.image_url}"
         )
 
-    export_to_scv(sorted_books, "output/test.scv")
+    result_path = export_to_csv(sorted_books, "output/test.csv")
+    print(f"Results exported to {result_path}")
