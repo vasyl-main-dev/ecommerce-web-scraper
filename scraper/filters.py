@@ -70,6 +70,7 @@ def filter_products(
 
     return filtered_products
 
+
 def sort_products(
         products: list[Product],
         sort_by: Literal["price", "rating", "title", "availability"] = "price",
@@ -77,11 +78,11 @@ def sort_products(
 ) -> list[Product]:
     allowed_sort_by = {"price", "rating", "title", "availability"}
 
-    if sort_by not in allowed_sort_by:
-        raise ValueError(f"Invalid sort_by: {sort_by}")
-
     if not isinstance(sort_by, str):
         raise ValueError("sort_by must be a string")
+
+    if sort_by not in allowed_sort_by:
+        raise ValueError(f"Invalid sort_by: {sort_by}")
 
     if not isinstance(reverse, bool):
         raise TypeError(f"reverse must be bool, got {type(reverse).__name__}")

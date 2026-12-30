@@ -1,12 +1,13 @@
 from scraper.crawler import crawl_products
 from scraper.filters import filter_products, sort_products
+from scraper.exporters import export_to_scv
 
 BASE_URL = "https://books.toscrape.com/"
 
 if __name__ == "__main__":
     books = crawl_products(BASE_URL, max_pages=3)
-    filtered_books = filter_products(books)
-    sorted_books = sort_products(filtered_books)
+    filtered_books = filter_products(books, min_rating=4)
+    sorted_books = sort_products(filtered_books, sort_by="price")
 
     print(f"Total scraped products: {len(books)}")
     print(f"Products after filtering: {len(filtered_books)}")
@@ -19,3 +20,5 @@ if __name__ == "__main__":
             f"\tProduct URL: {book.product_url}\n"
             f"\tImage URL: {book.image_url}"
         )
+
+    export_to_scv(sorted_books, "output/test.scv")
