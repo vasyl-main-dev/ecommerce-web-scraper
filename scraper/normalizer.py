@@ -1,9 +1,5 @@
 from decimal import Decimal, InvalidOperation
-from typing import Literal
-from operator import attrgetter
 from urllib.parse import urljoin, urlparse
-
-from scraper.models import Product
 
 CURRENCY_MAP = {
     "£": "GBP",
@@ -73,30 +69,3 @@ def normalize_url(raw_url: str, page_url: str) -> str | None:
         return None
 
     return url
-
-
-def sort_products(
-        products: list[Product],
-        sort_by: Literal["price", "rating", "title", "availability"] = "price",
-        reverse: bool = False,
-) -> list[Product]:
-    allowed_sort_by = {"price", "rating", "title", "availability"}
-
-    if sort_by not in allowed_sort_by:
-        raise ValueError(f"Invalid sort_by: {sort_by}")
-
-    if not isinstance(reverse, bool):
-        raise TypeError(f"reverse must be bool, got {type(reverse).__name__}")
-
-    if sort_by == "price":
-        currencies = {product.currency for product in products}
-
-        if len(currencies) > 1:
-            raise ValueError("Cannot sort products by price with mixed currencies")
-
-    if sort_by == "title":
-        sort_key = lambda product: product.title.casefold()
-    else:
-        sort_key = attrgetter(sort_by)
-
-    return sorted(products, key=sort_key, reverse=reverse)

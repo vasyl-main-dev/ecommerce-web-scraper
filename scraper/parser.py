@@ -1,5 +1,3 @@
-from urllib.parse import urljoin
-
 from bs4 import BeautifulSoup, Tag
 
 from scraper.models import Product

@@ -1,12 +1,16 @@
 from scraper.crawler import crawl_products
+from scraper.filters import filter_products, sort_products
 
 BASE_URL = "https://books.toscrape.com/"
 
 if __name__ == "__main__":
     books = crawl_products(BASE_URL, max_pages=3)
+    filtered_books = filter_products(books)
+    sorted_books = sort_products(filtered_books)
 
-    print(f"Found products: {len(books)}")
-    for index, book in enumerate(books, start=1):
+    print(f"Total scraped products: {len(books)}")
+    print(f"Products after filtering: {len(filtered_books)}")
+    for index, book in enumerate(sorted_books, start=1):
         print(
             f"{index}. Title: {book.title}\n"
             f"\tPrice: {book.price:.2f} {book.currency}\n"
