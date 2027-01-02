@@ -1,6 +1,6 @@
 from scraper.crawler import crawl_products
 from scraper.filters import filter_products, sort_products
-from scraper.exporters import export_to_csv, export_to_json
+from scraper.exporters import export_to_csv, export_to_json, export_to_xlsx
 
 BASE_URL = "https://books.toscrape.com/"
 
@@ -21,5 +21,5 @@ if __name__ == "__main__":
             f"\tImage URL: {book.image_url}"
         )
 
-    result_path = export_to_json(sorted_books, "output/test.json")
+    result_path = export_to_xlsx(sorted_books, "output/test.xlsx")
     print(f"Results exported to {result_path}")

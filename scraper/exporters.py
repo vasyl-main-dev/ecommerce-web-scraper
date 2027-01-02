@@ -3,6 +3,8 @@ import json
 from dataclasses import asdict
 from decimal import Decimal
 from pathlib import Path
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Font, PatternFill
 
 from scraper.models import Product
 
@@ -51,4 +53,26 @@ def export_to_json(products: list[Product], file_path: str | Path) -> Path:
     with path.open("w", encoding="utf-8") as file:
         product_rows = [asdict(product) for product in products]
         json.dump(product_rows, file, indent=4, ensure_ascii=False, default=_json_serializer)
+    return path
+
+
+def export_to_xlsx(products: list[Product], file_path: str | Path) -> Path:
+    path = Path(file_path)
+
+    if path.suffix.lower() != ".xlsx":
+        raise ValueError("The file must be .xlsx")
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    workbook = Workbook()
+    worksheet = workbook.active
+
+    worksheet.title = "Products"
+    worksheet.append(PRODUCT_FIELDS)
+
+    for product in products:
+        row = [getattr(product, field) for field in PRODUCT_FIELDS]
+        worksheet.append(row)
+
+    workbook.save(path)
     return path
